@@ -294,7 +294,7 @@ html{scroll-behavior:auto}
 <h3 id="doneTitle">✓ Đang gửi yêu cầu</h3>
 <p id="doneNote" style="margin:0;font-size:14px;color:var(--ink2)">Yêu cầu đang được gửi tới chuyên viên SON.</p>
 <pre id="msgText"></pre>
-<button class="btn btn-outline" type="button" id="copyBtn" style="width:100%">Sao chép nội dung</button>
+<a class="btn btn-red" id="mailtoBtn" href="#" style="width:100%;display:none;text-align:center">Gửi bằng email →</a><button class="btn btn-outline" type="button" id="copyBtn" style="width:100%">Sao chép nội dung</button>
 <p id="copyNote" style="margin:8px 0 0;font-size:13px;color:var(--muted);text-align:center"></p>
 </div>
 </form>
@@ -374,7 +374,8 @@ form.addEventListener('submit',function(e){
   })
   .catch(function(){
     document.getElementById('doneTitle').textContent='Chưa gửi được tự động';
-    document.getElementById('doneNote').textContent='Bạn sao chép nội dung bên dưới và gửi cho người tư vấn, hoặc bấm gửi lại.';
+    document.getElementById('doneNote').textContent='Bấm nút Gửi bằng email bên dưới, nội dung đã soạn sẵn gửi tới thanhphong.le1505@gmail.com.';
+    var mb=document.getElementById('mailtoBtn'); mb.href='mailto:thanhphong.le1505@gmail.com?subject='+encodeURIComponent('Yêu cầu báo giá quà Tết SON 2027 - '+name)+'&body='+encodeURIComponent(msg); mb.style.display='block';
     btn.disabled=false; btn.textContent='Gửi lại yêu cầu báo giá →';
   });
 });
