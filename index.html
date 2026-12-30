@@ -275,7 +275,7 @@ html{scroll-behavior:auto}
 <li>Xuất đầy đủ hóa đơn đỏ VAT hợp lệ cho công ty</li>
 <li>Miễn phí giao nội thành TP.HCM (đơn từ 20 set)</li>
 </ul>
-<p style="color:var(--muted);font-size:14px">Điền form bên cạnh, trang sẽ soạn sẵn nội dung yêu cầu để bạn sao chép và gửi cho người tư vấn đã giới thiệu trang này.</p>
+<p style="color:var(--muted);font-size:14px">Điền form bên cạnh, yêu cầu báo giá sẽ được gửi thẳng tới chuyên viên SON.</p>
 </div>
 <form id="regForm" novalidate>
 <div class="frow">
@@ -289,10 +289,10 @@ html{scroll-behavior:auto}
 </div>
 <label>Set quà quan tâm<select name="set"><option>Đông Phương 01 — 1.450.000đ</option><option>Đông Phương 02 — 1.200.000đ</option><option>Thịnh Vượng 01 — 1.150.000đ</option><option>Thịnh Vượng 02 — 1.270.000đ</option><option>Thịnh Vượng 03 — 1.330.000đ</option><option>Thịnh Vượng 04 — 1.330.000đ</option><option>Gấm Vóc — 1.490.000đ</option><option>Hỏa Biến — 1.800.000đ</option><option>Kim Cúc 01 — 840.000đ</option><option>Kim Cúc 02 — 930.000đ</option><option>Kim Cúc 03 — 900.000đ</option><option>Kim Cúc 04 — 730.000đ</option><option>Giao Xuân 01 — 900.000đ</option><option>Giao Xuân 02 — 970.000đ</option><option>Giao Xuân 03 — 930.000đ</option><option>Giao Xuân 04 — 730.000đ</option><option>Hộp Nghênh Xuân 01 — 840.000đ</option><option>Hộp Nghênh Xuân 02 — 660.000đ</option><option>Niên Hoa 01 — 700.000đ</option><option>Niên Hoa 02 — 700.000đ</option><option>Niên Hoa 03 — 680.000đ</option><option>Niên Hoa 04 — 550.000đ</option><option>Niên Hoa 05 — 690.000đ</option></select></label>
 <label>Ghi chú thêm<textarea name="note" placeholder="Thời gian cần giao, yêu cầu ép kim logo, địa chỉ giao hàng…"></textarea></label>
-<button class="btn btn-red" type="submit" style="width:100%">Soạn nội dung yêu cầu báo giá →</button>
+<button class="btn btn-red" type="submit" id="submitBtn" style="width:100%">Gửi yêu cầu báo giá →</button>
 <div class="done" id="doneBox">
-<h3>✓ Đã chuẩn bị tin nhắn</h3>
-<p style="margin:0;font-size:14px;color:var(--ink2)">Nội dung yêu cầu đã được soạn sẵn bên dưới. Sao chép và gửi cho người tư vấn đã giới thiệu trang này cho bạn.</p>
+<h3 id="doneTitle">✓ Đang gửi yêu cầu</h3>
+<p id="doneNote" style="margin:0;font-size:14px;color:var(--ink2)">Yêu cầu đang được gửi tới chuyên viên SON.</p>
 <pre id="msgText"></pre>
 <button class="btn btn-outline" type="button" id="copyBtn" style="width:100%">Sao chép nội dung</button>
 <p id="copyNote" style="margin:8px 0 0;font-size:13px;color:var(--muted);text-align:center"></p>
@@ -356,9 +356,27 @@ form.addEventListener('submit',function(e){
   lines.push('Set quan tâm: '+f.get('set'));
   if((f.get('note')||'').toString().trim()) lines.push('Ghi chú: '+f.get('note'));
   lines.push('Mong nhận catalogue 2027 và báo giá chiết khấu. Cảm ơn SON!');
-  document.getElementById('msgText').textContent=lines.join('\n');
-  document.getElementById('doneBox').style.display='block';
-  document.getElementById('doneBox').scrollIntoView({behavior:'smooth',block:'center'});
+  var msg=lines.join('\n');
+  document.getElementById('msgText').textContent=msg;
+  var box=document.getElementById('doneBox'); box.style.display='block';
+  box.scrollIntoView({behavior:'smooth',block:'center'});
+  var btn=document.getElementById('submitBtn'); btn.disabled=true; btn.textContent='Đang gửi…';
+  document.getElementById('doneTitle').textContent='✓ Đang gửi yêu cầu';
+  document.getElementById('doneNote').textContent='Yêu cầu đang được gửi tới chuyên viên SON.';
+  fetch('https://formsubmit.co/ajax/thanhphong.le1505@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({_subject:'Yêu cầu báo giá quà Tết SON 2027 - '+name,_template:'table',name:name,phone:phone,company:f.get('company')||'',qty:f.get('qty'),budget:f.get('budget'),set:f.get('set'),note:f.get('note')||'',message:msg})})
+  .then(function(r){return r.json();})
+  .then(function(d){
+    if(d && (d.success===true || d.success==='true')){
+      document.getElementById('doneTitle').textContent='✓ Đã gửi yêu cầu báo giá';
+      document.getElementById('doneNote').textContent='Cảm ơn bạn. Chuyên viên SON sẽ liên hệ lại theo số điện thoại bạn đã điền.';
+      btn.textContent='Đã gửi yêu cầu ✓';
+    }else{ throw new Error('send failed'); }
+  })
+  .catch(function(){
+    document.getElementById('doneTitle').textContent='Chưa gửi được tự động';
+    document.getElementById('doneNote').textContent='Bạn sao chép nội dung bên dưới và gửi cho người tư vấn, hoặc bấm gửi lại.';
+    btn.disabled=false; btn.textContent='Gửi lại yêu cầu báo giá →';
+  });
 });
 /* scroll reveals + count-up */
 var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
